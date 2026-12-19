@@ -41,6 +41,13 @@
     return;
   }
   var url = target.split('#')[0] + '#' + reply;
+  // Android only hands a page's link to an app as an intent:// link, with the reply in the address
+  if (/Android/i.test(navigator.userAgent) && /^breakaway:\/\//.test(target)) {
+    var path = target.split('#')[0].slice('breakaway://'.length);
+    url = 'intent://' + path + (path.indexOf('?') < 0 ? '?' : '&') + reply
+      + '#Intent;scheme=breakaway;package=com.bgomes.breakaway;end';
+    document.getElementById('msg').textContent = 'Tap below to finish signing in.';
+  }
   history.replaceState(null, '', location.pathname); // the token doesn't stay in this page's address
   location.replace(url);
   var back = document.getElementById('back');
