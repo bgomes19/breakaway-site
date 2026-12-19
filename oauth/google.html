@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Signing in · Breakaway</title>
+<link rel="icon" href="../icon.png">
+<style>
+  :root { --royal: #155DFF; --ice: #55BFFF; --bg: #07090D; --text: #F4F6FA; --muted: #9CA3AF; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg);
+         color: var(--text); font: 17px/1.5 system-ui, sans-serif; text-align: center; padding: 0 16px; }
+  .mark { font: 700 28px/1 system-ui, sans-serif; letter-spacing: 3px; margin-bottom: 16px; }
+  .mark span { color: var(--ice); }
+  p { color: var(--muted); margin: 0 0 20px; }
+  a { display: inline-block; padding: 12px 22px; border-radius: 999px; background: var(--royal); color: #fff;
+      text-decoration: none; font-weight: 700; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">BREAK<span>AWAY</span></div>
+  <p id="msg">Returning to Breakaway…</p>
+  <a id="back" href="#" hidden>OPEN BREAKAWAY</a>
+</main>
+<script>
+// Google sends sign-ins here (the app's Google sign-in, data/auth.tsx). The sign-in token arrives after
+// the '#', which never reaches this server; this page hands it straight back to the app, and only to
+// the app: its own builds, the web app, the Breakaway project in Expo Go, or a dev server on the local network.
+(function () {
+  var reply = location.hash.slice(1) || location.search.slice(1);
+  var state = new URLSearchParams(reply).get('state') || '';
+  var target = state.slice(state.indexOf('|') + 1);
+  var allowed = /^breakaway:\/\//.test(target)
+    || /^https:\/\/breakawayfantasy\.com\/auth\/google$/.test(target)
+    || /^exp:\/\/u\.expo\.dev\/dd2f26c5-e239-4013-ba04-8332e6d0b46b[/?]/.test(target)
+    || /^exp:\/\/[a-z0-9-]+\.local:\d+\//i.test(target);
+  if (state.indexOf('|') < 0 || !allowed) {
+    document.getElementById('msg').textContent = 'This sign-in didn’t come from Breakaway. Go back to the app and try again.';
+    return;
+  }
+  var url = target.split('#')[0] + '#' + reply;
+  history.replaceState(null, '', location.pathname); // the token doesn't stay in this page's address
+  location.replace(url);
+  var back = document.getElementById('back');
+  back.href = url;
+  back.hidden = false;
+})();
+</script>
+</body>
+</html>
